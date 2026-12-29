@@ -129,7 +129,9 @@ details.src blockquote{margin-top:8px;font-size:17px;font-weight:500;line-height
 .entry .when::first-letter{text-transform:uppercase}
 .entry p{margin-bottom:10px;max-width:46ch}
 .entry .with{font-size:15px;font-weight:700}
-.entry .del{border:0;background:none;color:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;opacity:.75}
+.entry .del{margin:14px 0 0 auto;background:transparent;color:inherit;box-shadow:inset 0 0 0 2.5px currentColor}
+.askcard.warn{background:var(--rose)}
+.askcard.warn .askrow button:first-child{color:var(--rose)}
 
 /* Diario: scelta tra elenco e calendario */
 .roundbtn{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -511,6 +513,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
   </main>
 </div>
 
+<div class="ask" id="delask" hidden><div class="askcard warn" role="dialog" aria-modal="true" aria-labelledby="delq"><h2 id="delq">Elimino?</h2><p id="delnote"></p><div class="askrow"><button type="button" id="delyes">Sì</button><button type="button" id="delno">No</button></div></div></div>
 <div class="ask" id="tsask" hidden><div class="askcard" role="dialog" aria-modal="true" aria-labelledby="tsq"><h2 id="tsq">Timestamp?</h2><p id="tsnote" hidden>Questa giornata è stata letta prima che Filo salvasse gli orari. Per averli, rileggi la trascrizione.</p><div class="askrow"><button type="button" id="tsyes">Sì</button><button type="button" id="tsno">No</button></div><p id="tserr" role="status"></p></div></div>
 <nav class="tabs" aria-label="Sezioni">
   <a href="#oggi">Oggi</a>
@@ -661,7 +664,7 @@ function render(){
   open.forEach(id=>{const d=document.querySelector(`#r-${CSS.escape(id)} details`);if(d)d.open=true});
   // diario
   const cols=['sun','mint','rose','blue'];
-  $('diary').innerHTML=days.map((e,n)=>`<article class="block b-${cols[n%4]} entry"><h2 class="when">${esc(longDay(e.date))}</h2>${(Array.isArray(e.diary)?e.diary:[]).map(p=>`<p>${rich(p)}</p>`).join('')}${demo?'':`<button class="del" type="button" data-del="${esc(e.date)}">Elimina questa giornata</button>`}</article>`).join('');
+  $('diary').innerHTML=days.map((e,n)=>`<article class="block b-${cols[n%4]} entry"><h2 class="when">${esc(longDay(e.date))}</h2>${(Array.isArray(e.diary)?e.diary:[]).map(p=>`<p>${rich(p)}</p>`).join('')}${demo?'':`<button class="roundbtn del" type="button" data-del="${esc(e.date)}" aria-label="Elimina ${esc(longDay(e.date))}" title="Elimina questa giornata"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg></button>`}</article>`).join('');
   renderCal();
 }
 
@@ -781,8 +784,15 @@ document.addEventListener('click',async e=>{
   if(mk){let el=$('r-'+mk.dataset.mk);if(!el){const it=ITEMS.find(x=>x.id===mk.dataset.mk);if(it&&it.cat==='app'&&aview==='cal'&&valid(it.date)){aSel=it.date;aM=aSel.slice(0,7);render();el=$('r-'+mk.dataset.mk)}}if(!el)return;const d=el.querySelector('details');if(d)d.open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');return}
   const sb=t.closest('#sugg button');if(sb){ask(sb.dataset.q);return}
   const del=t.closest('.del');
-  if(del){if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Sicuro? Tocca di nuovo per eliminare';return}del.disabled=true;del.textContent='Elimino…';removeDay(del.dataset.del)}
+  if(del){askDel(del.dataset.del);return}
 });
+let delDay=null;
+function askDel(date){delDay=date||null;$('delask').hidden=!date;if(!date)return;
+  $('delnote').textContent=cap(longDay(date))+' sparisce dal diario con tutto quello che conteneva. Non si può annullare.';$('delyes').disabled=false;$('delno').focus()}
+$('delyes').addEventListener('click',async()=>{const d=delDay;if(!d)return;$('delyes').disabled=true;try{await removeDay(d)}finally{askDel(null)}});
+$('delno').addEventListener('click',()=>askDel(null));
+$('delask').addEventListener('click',e=>{if(e.target===$('delask'))askDel(null)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('delask').hidden)askDel(null)});
 async function removeDay(date){
   try{
     const ch=await db.collection('chunks').where('day','==',date).get();
