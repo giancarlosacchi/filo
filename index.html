@@ -621,6 +621,9 @@ function render(){
   put('o-todo',todos);put('o-hi',his);renderApps(apps,live.filter(x=>x.cat==='app'),live.filter(x=>x.cat==='todo'&&!x.done&&valid(x.date)));
   $('n-todo').textContent=todos.filter(x=>!x.done).length;$('n-hi').textContent=his.length;
   $('undo').hidden=!ITEMS.some(x=>x.gone);
+  // una sezione senza voci non si mostra
+  const dues=live.filter(x=>x.cat==='todo'&&!x.done&&valid(x.date));
+  $('o-todo').closest('.block').hidden=!todos.length;$('o-hi').closest('.block').hidden=!his.length;$('o-app').closest('.block').hidden=!apps.length&&!dues.length;
   open.forEach(id=>{const d=document.querySelector(`#r-${CSS.escape(id)} details`);if(d)d.open=true});
   // diario
   const cols=['sun','mint','rose','blue'];
