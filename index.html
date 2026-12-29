@@ -724,12 +724,26 @@ function calClick(t){
   return false;
 }
 
+/* ---------- Giornate lette prima dei grassetti: Claude segna le parole chiave nel diario, senza cambiare il testo ---------- */
+let bolding=false;
+async function boldOld(){
+  if(bolding||demo||!db||!sample)return;bolding=true;
+  const same=t=>String(t).replace(/\*\*/g,'').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim();
+  try{for(const d of DAYS.filter(d=>!d.keys&&Array.isArray(d.diary)&&d.diary.length&&!d.diary.some(p=>/\*\*/.test(p))).slice(0,8)){
+    let r;
+    try{r=await askJSON('Qui sotto ci sono i paragrafi di una pagina di diario, come lista JSON. Rispondi SOLO con un oggetto JSON {"diary":[...]} che contiene gli stessi paragrafi, nello stesso ordine, con le stesse identiche parole e la stessa punteggiatura. Unica modifica: in ogni paragrafo racchiudi tra doppi asterischi, **così**, da 3 a 6 parole chiave (persone, argomenti, scadenze, numeri).\n\n'+JSON.stringify(d.diary))}catch(e){break}
+    const a=Array.isArray(r&&r.diary)?r.diary:[];
+    const ok=a.length===d.diary.length&&a.every((p,i)=>typeof p==='string'&&same(p)===same(d.diary[i]));
+    try{await db.doc('days/'+d.date).update(ok?{diary:a,keys:true}:{keys:true})}catch(e){break}
+  }}finally{bolding=false}
+}
+
 /* ---------- Dati veri ---------- */
 function adopt(){
   if(!gotDays||!gotItems)return;
   if(realDays.length){if(demo)$('qa').textContent='';demo=false;DAYS=realDays;ITEMS=realItems;try{localStorage.setItem('filo.cache',JSON.stringify({days:DAYS.slice(0,40).map(d=>({...d})),items:ITEMS.slice(0,400)}))}catch(e){}}
   else{demo=true;DAYS=DEMO_DAYS.map(x=>({...x}));ITEMS=DEMO_ITEMS.map(x=>({...x}));try{localStorage.removeItem('filo.cache')}catch(e){}}
-  render();driveSync();
+  render();driveSync();boldOld();
 }
 async function connect(){
   const use=window.claude&&window.claude.use;if(!use){offline();return}
