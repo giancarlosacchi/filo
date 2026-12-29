@@ -1,0 +1,49 @@
+{
+ "name": "Filo",
+ "short_name": "Filo",
+ "description": "Il diario che si scrive da solo: appuntamenti, cose da fare e cose da ricordare dalla trascrizione della giornata.",
+ "lang": "it",
+ "dir": "ltr",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#17171A",
+ "theme_color": "#17171A",
+ "categories": [
+  "productivity",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Aggiungi una trascrizione",
+   "short_name": "Aggiungi",
+   "url": "./#aggiungi"
+  },
+  {
+   "name": "Chiedi",
+   "url": "./#chiedi"
+  }
+ ]
+}
