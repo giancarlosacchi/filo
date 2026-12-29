@@ -200,6 +200,8 @@ label.lab{font-weight:700;font-size:15px;padding:0 6px;display:block;margin-bott
 #limits .meta{font-size:15px;max-width:48ch}
 h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacing:-.02em;padding:22px 6px 4px}
 .stack{display:flex;flex-direction:column;gap:12px}
+/* grafico dell'audio e caricamento audio: spenti per ora */
+#strip,#audiobox{display:none!important}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Filo">
@@ -404,7 +406,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
     </div>
     <div><button class="pillbtn" id="go" type="button" style="font-size:19px;padding:14px 26px">Leggi la trascrizione</button></div>
     <p class="status" id="st" aria-live="polite"></p>
-    <div class="block b-line" style="display:grid;gap:14px">
+    <div class="block b-line" id="audiobox" style="display:grid;gap:14px">
       <h2 style="font-family:var(--f-display);font-weight:900;font-size:24px">Oppure solo l'audio</h2>
       <p style="font-size:15px">Carica una registrazione: Filo disegna la barra con il volume vero. Niente liste né diario, e l'audio non viene conservato. Vale per il giorno scelto sopra.</p>
       <div><label class="lab" for="au">File audio</label><input class="field" id="au" type="file" accept="audio/*,video/mpeg,.mpeg,.mpg,.mp3,.m4a,.wav,.aac,.ogg" style="border-radius:26px"></div>
