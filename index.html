@@ -202,6 +202,13 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
 .stack{display:flex;flex-direction:column;gap:12px}
 /* grafico dell'audio e caricamento audio: spenti per ora */
 #strip,#audiobox{display:none!important}
+.block .field{background:var(--light);color:var(--dark);border-color:transparent}
+.block .field::placeholder{color:var(--dark)}
+.block .pillbtn{background:var(--dark);color:var(--light)}
+.block .status{padding:0}
+.addbox{display:grid;gap:14px}
+.addbox[hidden]{display:none}
+.addbox h2{font-family:var(--f-display);font-weight:900;font-size:26px}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Filo">
@@ -310,12 +317,14 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
   addEventListener('DOMContentLoaded',()=>{
     const st=document.getElementById('gemst'),inp=document.getElementById('gemkey'),btn=document.getElementById('gemsave'),off=document.getElementById('gemoff');
     if(!st)return;
-    const show=m=>{st.textContent=m;off.hidden=!key()};
+    const box=document.getElementById('gembox');
+    // il riquadro compare solo finché serve: con un codice valido salvato non si vede più
+    const show=(m,ok)=>{st.textContent=m;off.hidden=!key();box.hidden=!!ok};
     async function check(){
-      if(!key()){show('Non collegato. Senza codice Filo mostra solo la giornata di esempio.');return}
-      show('Controllo il codice…');
-      try{await post('/check');show('Filo è collegato.')}
-      catch(e){show(e.code==='not_granted'?'Questo codice non è valido.':e.code==='not_configured'?'Il server di Filo non è ancora pronto.':'Codice salvato, ma ora non riesco a raggiungere il server. Riprova tra poco.')}
+      if(!key()){show('Scrivilo una volta sola: poi non te lo chiedo più.');return}
+      box.hidden=true;// già inserito: non lo richiedo mentre controllo
+      try{await post('/check');show('',true)}
+      catch(e){if(e.code==='not_granted')show('Questo codice non è valido. Scrivilo di nuovo.');else show('',true)}// se è solo il server che non risponde, non richiedo il codice
     }
     btn.addEventListener('click',()=>{const v=inp.value.trim();if(v.length<4){show('Scrivi prima il codice.');return}try{localStorage.setItem(KEY,v)}catch(e){show('Questo browser non mi lascia salvare il codice.');return}inp.value='';check()});
     off.addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}check()});
@@ -389,13 +398,15 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
   <!-- AGGIUNGI -->
   <section class="view" id="v-aggiungi">
     <div class="pagehead"><h1>Aggiungi</h1><p>Incolla la trascrizione esportata dall'app del registratore. Filo la legge e riempie le liste.</p></div>
-    <div class="block b-line" style="display:grid;gap:12px">
-      <h2 style="font-family:var(--f-display);font-weight:900;font-size:24px">Codice invito</h2>
+    <div class="block b-blue addbox" id="gembox" hidden>
+      <h2>Codice invito</h2>
       <p class="status" id="gemst" aria-live="polite" style="margin:0"></p>
       <div><label class="lab" for="gemkey">Il tuo codice</label><input class="field" id="gemkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivilo qui" style="border-radius:99px"></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pillbtn" id="gemsave" type="button">Salva il codice</button><button class="pillbtn" id="gemoff" type="button" hidden style="background:none;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)">Scollega</button></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pillbtn" id="gemsave" type="button">Salva il codice</button><button class="pillbtn" id="gemoff" type="button" hidden>Scollega</button></div>
       <p style="font-size:15px">Si inserisce una volta sola. I tuoi dati restano su questo dispositivo; il testo delle trascrizioni passa dal server di Filo e da Claude solo per essere letto, e non viene salvato.</p>
     </div>
+    <div class="block b-sun addbox">
+    <h2>La trascrizione</h2>
     <div>
       <label class="lab" for="day">Di che giorno è</label>
       <input class="field" id="day" type="date" style="border-radius:99px">
@@ -406,6 +417,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
     </div>
     <div><button class="pillbtn" id="go" type="button" style="font-size:19px;padding:14px 26px">Leggi la trascrizione</button></div>
     <p class="status" id="st" aria-live="polite"></p>
+    </div>
     <div class="block b-line" id="audiobox" style="display:grid;gap:14px">
       <h2 style="font-family:var(--f-display);font-weight:900;font-size:24px">Oppure solo l'audio</h2>
       <p style="font-size:15px">Carica una registrazione: Filo disegna la barra con il volume vero. Niente liste né diario, e l'audio non viene conservato. Vale per il giorno scelto sopra.</p>
