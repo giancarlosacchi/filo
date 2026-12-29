@@ -1061,7 +1061,10 @@ function makePDF(day,groups,withTs){
         drawLine(TX,y,l,SZ)});
       y-=6});
     y-=4});
-  pages.forEach((p,i)=>{ops=p;text(M,M-14,'filo',10,true,GREY);const n=`${i+1} / ${pages.length}`;text(W-M-wid(n,9,false),M-14,n,9,false,GREY)});
+  // la scritta "filo" del piede è lo stesso tratto unico del logo in alto nell'app
+  const lp=document.querySelector('a.brand path:not(.tail)'),LS=.3;
+  const logo=lp?`q ${INK} RG 1 J 1 j 3.4 w ${LS} 0 0 ${-LS} ${(M+27*LS).toFixed(2)} ${(M-14+44*LS).toFixed(2)} cm ${lp.getAttribute('d').trim().split(/\s*(?=[MCL])/).map(c=>c.slice(1).trim()+' '+({M:'m',C:'c',L:'l'})[c[0]]).join(' ')} S Q`:'';
+  pages.forEach((p,i)=>{ops=p;if(logo)ops.push(logo);else text(M,M-14,'filo',10,true,GREY);const n=`${i+1} / ${pages.length}`;text(W-M-wid(n,9,false),M-14,n,9,false,GREY)});
   // oggetti: 1 catalogo, 2 pagine, 3-4 caratteri, poi pagina+contenuto
   const objs=['<< /Type /Catalog /Pages 2 0 R >>','',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
