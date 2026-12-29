@@ -360,12 +360,12 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
     // il riquadro compare solo finché serve: con un codice valido salvato non si vede più
     const show=(m,ok)=>{st.textContent=m;off.hidden=!key();box.hidden=!!ok};
     async function check(){
-      if(!key()){show('Scrivilo una volta sola: poi non te lo chiedo più.');return}
+      if(!key()){show('Scrivilo una volta sola: poi giuro che non te lo chiedo più.');return}
       box.hidden=true;// già inserito: non lo richiedo mentre controllo
       try{await post('/check');show('',true)}
-      catch(e){if(e.code==='not_granted')show('Questo codice non è valido. Scrivilo di nuovo.');else show('',true)}// se è solo il server che non risponde, non richiedo il codice
+      catch(e){if(e.code==='not_granted')show('Questo codice non mi convince. Riscrivilo, con calma.');else show('',true)}// se è solo il server che non risponde, non richiedo il codice
     }
-    btn.addEventListener('click',()=>{const v=inp.value.trim();if(v.length<4){show('Scrivi prima il codice.');return}try{localStorage.setItem(KEY,v)}catch(e){show('Questo browser non mi lascia salvare il codice.');return}inp.value='';check()});
+    btn.addEventListener('click',()=>{const v=inp.value.trim();if(v.length<4){show('Senza codice non si entra. Scrivilo.');return}try{localStorage.setItem(KEY,v)}catch(e){show('Questo browser non mi lascia salvare il codice.');return}inp.value='';check()});
     off.addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}check()});
     check();
   });
@@ -384,7 +384,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
   <!-- OGGI -->
   <section class="view" id="v-oggi">
     <p class="note" id="sync" aria-live="polite" hidden></p>
-    <p class="note" id="stale" hidden>Non riesco a raggiungere i tuoi dati. Quello che vedi potrebbe non essere aggiornato.</p>
+    <p class="note" id="stale" hidden>Non trovo i tuoi dati, e non è colpa mia. Quello che vedi potrebbe essere vecchio.</p>
     <div class="block b-hero">
       <div class="ex"><span id="heroLabel"></span><span class="daynav" id="daynav"><button type="button" id="prev" aria-label="Giorno prima">‹</button><button type="button" id="next" aria-label="Giorno dopo">›</button></span></div>
       <h1 id="heroDate"></h1>
@@ -513,8 +513,8 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
   </main>
 </div>
 
-<div class="ask" id="delask" hidden><div class="askcard warn" role="dialog" aria-modal="true" aria-labelledby="delq"><h2 id="delq">Elimino?</h2><p id="delnote"></p><div class="askrow"><button type="button" id="delyes">Sì</button><button type="button" id="delno">No</button></div></div></div>
-<div class="ask" id="tsask" hidden><div class="askcard" role="dialog" aria-modal="true" aria-labelledby="tsq"><h2 id="tsq">Timestamp?</h2><p id="tsnote" hidden>Questa giornata è stata letta prima che Filo salvasse gli orari. Per averli, rileggi la trascrizione.</p><div class="askrow"><button type="button" id="tsyes">Sì</button><button type="button" id="tsno">No</button></div><p id="tserr" role="status"></p></div></div>
+<div class="ask" id="delask" hidden><div class="askcard warn" role="dialog" aria-modal="true" aria-labelledby="delq"><h2 id="delq">Sicuro?</h2><p id="delnote"></p><div class="askrow"><button type="button" id="delyes">Sì</button><button type="button" id="delno">No</button></div></div></div>
+<div class="ask" id="tsask" hidden><div class="askcard" role="dialog" aria-modal="true" aria-labelledby="tsq"><h2 id="tsq">Timestamp?</h2><p id="tsnote" hidden>Questa giornata l'ho letta quando ancora non guardavo l'orologio. Per avere gli orari, rileggi la trascrizione.</p><div class="askrow"><button type="button" id="tsyes">Sì</button><button type="button" id="tsno">No</button></div><p id="tserr" role="status"></p></div></div>
 <nav class="tabs" aria-label="Sezioni">
   <a href="#oggi">Oggi</a>
   <a href="#diario">Diario</a>
@@ -690,7 +690,7 @@ function renderApps(upcoming,all,dues){
     h+=`<button type="button" data-acal="${id}" class="${k?'has ':''}${q?'due ':''}${id===aSel?'pick ':''}${id===td?'today':''}" aria-label="${esc(longDay(id))}${k?`, ${k} appuntament${k>1?'i':'o'}`:''}${q?`, ${q} scadenz${q>1?'e':'a'}`:''}"${id===aSel?' aria-current="date"':''}>${d}</button>`}
   $('agrid').innerHTML=h;
   const mine=dated.filter(x=>x.date===aSel).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1),loose=all.filter(x=>!valid(x.date)),dq=dues.filter(x=>x.date===aSel);
-  $('a-day').innerHTML=`<h3 class="aday">${esc(longDay(aSel))}</h3>`+(mine.map(rowHTML).join('')||'<p class="empty">Nessun appuntamento.</p>')+(dq.length?'<h3 class="aday">Da fare entro questo giorno</h3>'+dq.map(x=>`<button type="button" class="dl" data-go="${esc(x.id)}"><i></i>${esc(x.title)}</button>`).join(''):'')+(loose.length?'<h3 class="aday">Data da definire</h3>'+loose.map(rowHTML).join(''):'');
+  $('a-day').innerHTML=`<h3 class="aday">${esc(longDay(aSel))}</h3>`+(mine.map(rowHTML).join('')||'<p class="empty">Giornata libera. Goditela.</p>')+(dq.length?'<h3 class="aday">Da fare entro questo giorno</h3>'+dq.map(x=>`<button type="button" class="dl" data-go="${esc(x.id)}"><i></i>${esc(x.title)}</button>`).join(''):'')+(loose.length?'<h3 class="aday">Data da definire</h3>'+loose.map(rowHTML).join(''):'');
 }
 
 /* ---------- Diario a calendario ---------- */
@@ -788,7 +788,7 @@ document.addEventListener('click',async e=>{
 });
 let delDay=null;
 function askDel(date){delDay=date||null;$('delask').hidden=!date;if(!date)return;
-  $('delnote').textContent=cap(longDay(date))+' sparisce dal diario con tutto quello che conteneva. Non si può annullare.';$('delyes').disabled=false;$('delno').focus()}
+  $('delnote').textContent=cap(longDay(date))+' sparisce per sempre, con tutto quello che hai detto. Poi non venire a piangere da me.';$('delyes').disabled=false;$('delno').focus()}
 $('delyes').addEventListener('click',async()=>{const d=delDay;if(!d)return;$('delyes').disabled=true;try{await removeDay(d)}finally{askDel(null)}});
 $('delno').addEventListener('click',()=>askDel(null));
 $('delask').addEventListener('click',e=>{if(e.target===$('delask'))askDel(null)});
@@ -837,15 +837,15 @@ function mergePrompt(day,parts){return `Queste sono più sintesi parziali della 
 ${JSON.stringify(parts)}`}
 const clip=(s,n)=>String(s??'').trim().slice(0,n);
 const arr=x=>Array.isArray(x)?x:[];
-const ERR=e=>e&&e.code==='not_granted'?'Manca il codice invito, oppure non è valido. Controllalo qui sopra.':e&&e.code==='rate_limited'?'Per ora Filo ha raggiunto il limite. Riprova tra poco.':e&&e.code==='too_long'?'La risposta era troppo lunga. Prova a dividere la giornata in due pezzi.':e&&e.code==='quota_exceeded'?'Lo spazio di questo browser è pieno. Elimina qualche giornata vecchia dal Diario.':'Qualcosa è andato storto e non ho salvato tutto. Riprova tra poco.';
+const ERR=e=>e&&e.code==='not_granted'?'Senza un codice invito valido non muovo un dito. Controllalo qui sopra.':e&&e.code==='rate_limited'?'Mi hai spremuto troppo: limite raggiunto. Riprova tra qualche minuto.':e&&e.code==='too_long'?'Quanto hai parlato! La risposta non ci sta. Dividi la giornata in due pezzi.':e&&e.code==='quota_exceeded'?'Sono pieno fino all\'orlo. Elimina qualche giornata vecchia dal Diario.':'Ho fatto un pasticcio e non ho salvato tutto. Riprova tra poco.';
 const fresh={};// giornate appena salvate, prima che torni lo snapshot
 async function ingest(day,text,say){
     const parts=splitText(text,80000),outs=[];
-    for(let i=0;i<parts.length;i++){say(parts.length>1?`Filo sta leggendo, parte ${i+1} di ${parts.length}…`:'Filo sta leggendo…');outs.push(await askJSON(extractPrompt(day,parts[i],i,parts.length)))}
+    for(let i=0;i<parts.length;i++){say(parts.length>1?`Hai parlato tanto: leggo la parte ${i+1} di ${parts.length}…`:'Leggo tutto. Sì, anche le chiacchiere inutili…');outs.push(await askJSON(extractPrompt(day,parts[i],i,parts.length)))}
     const old=fresh[day]||DAYS.find(d=>!demo&&d.date===day);
     let head=outs[0];
-    if(outs.length>1||old){say('Unisco il riepilogo della giornata…');head=await askJSON(mergePrompt(day,[...(old?[{summary:old.summary,diary:old.diary,people:old.people}]:[]),...outs.map(o=>({summary:o.summary,diary:o.diary,people:o.people}))]))}
-    say('Salvo…');
+    if(outs.length>1||old){say('Metto insieme i pezzi della tua giornata…');head=await askJSON(mergePrompt(day,[...(old?[{summary:old.summary,diary:old.diary,people:old.people}]:[]),...outs.map(o=>({summary:o.summary,diary:o.diary,people:o.people}))]))}
+    say('Metto tutto al sicuro…');
     const stamp=Date.now();
     for(let i=0;i<parts.length;i++)await db.doc(`chunks/${day}_${stamp}_${i}`).set({day,n:i,text:parts[i]});
     let count={app:0,todo:0,hi:0},k=0;
@@ -865,14 +865,14 @@ async function ingest(day,text,say){
 }
 $('go').addEventListener('click',async()=>{
   const st=$('st'),text=$('tx').value.trim(),day=$('day').value;
-  if(!valid(day)){st.textContent='Scegli il giorno della trascrizione.';return}
-  if(text.length<40){st.textContent='Incolla prima la trascrizione.';return}
+  if(!valid(day)){st.textContent='Che giorno era? Non leggo nel pensiero. Non ancora.';return}
+  if(text.length<40){st.textContent='Qui è vuoto. Incolla la trascrizione, poi ne parliamo.';return}
   if(!db||!sample){offline();return}
   $('go').disabled=true;st.dataset.busy=1;
   try{
     const count=await ingest(day,text,m=>{st.textContent=m});
     $('tx').value='';
-    st.textContent=`Fatto: ${count.app} appuntamenti, ${count.todo} cose da fare, ${count.hi} da ricordare.`;
+    st.textContent=`Fatto, e senza lamentarmi: ${count.app} appuntamenti, ${count.todo} cose da fare, ${count.hi} da ricordare.`;
     location.hash='#oggi';
   }catch(e){
     st.textContent=ERR(e);
@@ -897,7 +897,7 @@ $('augo').addEventListener('click',async()=>{
     let t0;const tm=$('aut').value;
     if(hhmm(tm)){const[h,m]=tm.split(':').map(Number);t0=h*60+m}else{const e=new Date(f.lastModified||Date.now());t0=Math.max(0,e.getHours()*60+e.getMinutes()-mins)}
     const wave={t0:Math.round(t0*10)/10,t1:Math.round((t0+Math.max(mins,1))*10)/10,v:v.map(x=>Math.round(Math.sqrt(x/mx)*100))};
-    st.textContent='Salvo…';
+    st.textContent='Metto tutto al sicuro…';
     const old=fresh[day]||DAYS.find(d=>!demo&&d.date===day);
     if(old){await db.doc('days/'+day).update({wave,bars:null,updatedAt:Date.now()});if(fresh[day])fresh[day]=Object.assign({},fresh[day],{wave,bars:null})}
     else{const rec={date:day,summary:'Per questa giornata c\'è solo l\'audio: nessuna trascrizione.',diary:[],people:[],bars:null,wave,updatedAt:Date.now()};await db.doc('days/'+day).set(rec);fresh[day]=rec}
@@ -942,7 +942,7 @@ async function driveSync(){
     left=todo.length;
     for(const f of todo.slice(0,6)){// al massimo 6 file per apertura; gli altri alla prossima
       const name=clip(f.title,80)||'senza nome';
-      note(`Leggo da Drive: ${name}…`);
+      note(`Sbircio su Drive: ${name}…`);
       const text=(await fileText(mcp,f.id)).trim();
       if(text.length<40)continue;// vuoto o non ancora leggibile: riprovo alla prossima apertura
       const day=dayOf(f);
@@ -955,7 +955,7 @@ async function driveSync(){
     if(done)location.hash='#oggi';
   }catch(e){
     synced=true;const c=e&&e.code;
-    note(c==='server_not_connected'?'Google Drive non è collegato a Claude: i file nuovi non vengono letti.':c==='not_granted'?'Senza il tuo permesso non posso leggere i file nuovi da Drive.':done?`Ho letto ${done} file da Drive, poi mi sono fermato. ${ERR(e)}`:'Non sono riuscito a leggere i file nuovi da Drive. '+(c==='rate_limited'||c==='quota_exceeded'?ERR(e):'Riprovo alla prossima apertura.'));
+    note(c==='server_not_connected'?'Drive non è collegato a Claude: i file nuovi restano lì a prendere polvere.':c==='not_granted'?'Senza il tuo permesso su Drive non ficco il naso.':done?`Ho letto ${done} file da Drive, poi mi sono inceppato. ${ERR(e)}`:'Drive oggi non collabora: i file nuovi non li ho letti. '+(c==='rate_limited'||c==='quota_exceeded'?ERR(e):'Ci riprovo la prossima volta che apri.'));
   }finally{syncing=false}
   tidy();
 }
@@ -1009,12 +1009,12 @@ let asking=false;
 async function ask(q){
   q=String(q||'').trim();if(!q||asking)return;
   const qe=document.createElement('div');qe.className='q';qe.textContent=q;
-  const ae=document.createElement('div');ae.className='a';const p=document.createElement('p');p.textContent='Sto scrivendo…';ae.appendChild(p);
+  const ae=document.createElement('div');ae.className='a';const p=document.createElement('p');p.textContent='Ci penso, non mettermi fretta…';ae.appendChild(p);
   tm(qe);$('qa').append(qe,ae);$('q').value='';see();
   let r;
   if(demo)r=demoAnswer(q);
   else if(!sample)r={answer:'Non riesco a raggiungere il server di Filo.',sources:[]};
-  else{asking=true;try{r=await realAnswer(q)}catch(e){r={answer:e&&e.code==='rate_limited'?'Per ora Filo ha raggiunto il limite. Riprova tra poco.':e&&e.code==='not_granted'?'Manca il codice invito, oppure non è valido. Inseriscilo in Aggiungi.':'Non sono riuscito a rispondere. Riprova tra poco.',sources:[]}}asking=false}
+  else{asking=true;try{r=await realAnswer(q)}catch(e){r={answer:e&&e.code==='rate_limited'?'Mi hai spremuto troppo: limite raggiunto. Riprova tra qualche minuto.':e&&e.code==='not_granted'?'Manca il codice invito, oppure non è valido. Inseriscilo in Aggiungi.':'Ho perso il filo. Riprova tra poco.',sources:[]}}asking=false}
   p.textContent=r.answer;
   r.sources.forEach(s=>{if(!s||!s.quote)return;const d=document.createElement('div');d.className='srcrow';const b=document.createElement('b');b.textContent=[shortDay(s.day),hhmm(s.heard),who(s.who)].filter(Boolean).join(' · ');d.append(b,' «'+String(s.quote).slice(0,400)+'»');ae.appendChild(d)});
   tm(ae);see();
@@ -1027,7 +1027,7 @@ function setupMic(d){
   d.onFinal(({text})=>{buf=(buf+' '+text).trim();h.textContent=buf});
   d.onState(({state})=>{const was=on;on=state==='listening';b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Ferma e invia':'Parla');
     if(was&&!on){const q=buf;buf='';h.textContent='';if(q)ask(q)}});
-  b.addEventListener('click',()=>{if(on)d.stop().catch(()=>{});else{buf='';h.textContent='Ti ascolto…';d.start().catch(e=>{h.textContent='';if(e&&e.code==='not_granted')typed(true)})}});
+  b.addEventListener('click',()=>{if(on)d.stop().catch(()=>{});else{buf='';h.textContent='Dimmi tutto, sono tutto orecchi…';d.start().catch(e=>{h.textContent='';if(e&&e.code==='not_granted')typed(true)})}});
 }
 
 /* ---------- Punti salienti: chiusi mostrano solo i temi, il + li apre ---------- */
@@ -1120,7 +1120,7 @@ function askTs(show){$('tsask').hidden=!show;if(!show)return;$('tserr').textCont
 async function exportPts(ts){const pts=ptsNow();if(!pts.length){askTs(false);return}
   try{await giveFile(makePDF(sel,pts,ts),`Punti salienti ${sel}.pdf`);askTs(false)}
   catch(e){const c=e&&e.code;if(c==='declined'){askTs(false);return}
-    $('tserr').textContent=c==='host_unavailable'||c==='unavailable'?'Da qui non riesco a salvare file. Apri Filo nel browser.':'Non sono riuscito a creare il PDF. Riprova.'}}
+    $('tserr').textContent=c==='host_unavailable'||c==='unavailable'?'Da qui non mi lasciano salvare file. Apri Filo nel browser.':'Il PDF mi è venuto male e l\'ho buttato. Riprova.'}}
 $('pdfbtn').addEventListener('click',()=>askTs(true));
 $('tsyes').addEventListener('click',()=>exportPts(true));
 $('tsno').addEventListener('click',()=>exportPts(false));
