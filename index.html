@@ -210,6 +210,15 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
 .block .status{padding:0}
 .addbox{display:grid;gap:14px}
 .addbox[hidden]{display:none}
+.ptbtn{position:sticky;top:14px;z-index:2;margin:0 0 -46px auto;background:var(--dark);color:var(--mint);box-shadow:0 0 0 4px var(--mint)}
+.ptbtn i{grid-area:1/1;width:18px;height:3.4px;border-radius:2px;background:currentColor;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.ptbtn i+i{transform:rotate(90deg)}
+#ptsbox.open .ptbtn i{transform:rotate(180deg)}
+#ptsbox .bhead{padding-right:58px;min-height:46px}
+.ptchips{display:flex;flex-wrap:wrap;gap:8px}
+.ptchips button{border:0;border-radius:999px;background:color-mix(in srgb,var(--dark) 12%,transparent);color:inherit;font:inherit;font-size:15px;font-weight:700;padding:8px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;text-align:left}
+.ptchips b{font-weight:500;opacity:.6;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.ptbtn i{transition:none}}
 .pt+.pt{margin-top:18px;padding-top:16px;border-top:2px solid color-mix(in srgb,currentColor 18%,transparent)}
 .pt h3{font-family:var(--f-display);font-weight:900;font-size:19px;letter-spacing:-.01em;margin-bottom:8px}
 .pt ul{list-style:none;padding:0;display:grid;gap:7px}
@@ -364,7 +373,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
       <p class="cta" id="heroCta" hidden><a class="pillbtn sun" href="#aggiungi">Aggiungi la tua prima trascrizione</a></p>
     </div>
 
-    <div class="block b-mint" id="ptsbox" hidden><div class="bhead"><h2>Punti salienti</h2></div><div id="o-pts"></div></div>
+    <div class="block b-mint" id="ptsbox" hidden><button class="roundbtn ptbtn" id="ptbtn" type="button" aria-expanded="false" aria-controls="o-pts" aria-label="Apri i punti salienti"><i></i><i></i></button><div class="bhead"><h2>Punti salienti</h2></div><div class="ptchips" id="o-chips"></div><div id="o-pts" hidden></div></div>
     <div class="block b-blue"><div class="bhead"><h2>Appuntamenti</h2><button class="roundbtn" id="aview" type="button"></button></div><div id="o-app"></div>
       <div id="a-cal" hidden>
         <div class="calhead"><button type="button" id="aprev" aria-label="Mese precedente">‹</button><h2 id="atitle"></h2><button type="button" id="anext" aria-label="Mese successivo">›</button></div>
@@ -572,6 +581,9 @@ function render(){
   $('heroCta').hidden=!demo;
   const pts=day&&Array.isArray(day.points)?day.points.filter(g=>g&&Array.isArray(g.items)&&g.items.length):[];
   $('ptsbox').hidden=!pts.length;
+  if(ptsDay!==sel){ptsDay=sel;ptsOpen=false}
+  $('o-chips').innerHTML=pts.map((g,i)=>`<button type="button" data-pt="${i}">${esc(g.title||'Punti')}<b>${g.items.length}</b></button>`).join('');
+  setPts(ptsOpen);
   $('o-pts').innerHTML=pts.map(g=>`<section class="pt">${g.title?`<h3>${esc(g.title)}</h3>`:''}<ul>${g.items.map(x=>`<li>${rich(x)}</li>`).join('')}</ul></section>`).join('');
   const i=days.findIndex(d=>d.date===sel);
   $('daynav').hidden=days.length<2;$('next').disabled=i<=0;$('prev').disabled=i<0||i>=days.length-1;
@@ -971,6 +983,15 @@ function setupMic(d){
     if(was&&!on){const q=buf;buf='';h.textContent='';if(q)ask(q)}});
   b.addEventListener('click',()=>{if(on)d.stop().catch(()=>{});else{buf='';h.textContent='Ti ascolto…';d.start().catch(e=>{h.textContent='';if(e&&e.code==='not_granted')typed(true)})}});
 }
+
+/* ---------- Punti salienti: chiusi mostrano solo i temi, il + li apre ---------- */
+let ptsOpen=false,ptsDay=null;
+function setPts(open){ptsOpen=open;$('o-pts').hidden=!open;$('o-chips').hidden=open;$('ptsbox').classList.toggle('open',open);
+  $('ptbtn').setAttribute('aria-expanded',open);$('ptbtn').setAttribute('aria-label',open?'Chiudi i punti salienti':'Apri i punti salienti')}
+$('ptbtn').addEventListener('click',()=>{const was=ptsOpen;setPts(!was);
+  if(was&&$('ptsbox').getBoundingClientRect().top<0)$('ptsbox').scrollIntoView({block:'start'})});
+$('o-chips').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;setPts(true);
+  const g=$('o-pts').children[+b.dataset.pt];if(g)g.scrollIntoView({block:'center',behavior:'smooth'})});
 
 /* ---------- Schede ---------- */
 const VIEWS=['oggi','diario','chiedi','aggiungi','collega'];
