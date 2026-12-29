@@ -661,7 +661,7 @@ function render(){
   open.forEach(id=>{const d=document.querySelector(`#r-${CSS.escape(id)} details`);if(d)d.open=true});
   // diario
   const cols=['sun','mint','rose','blue'];
-  $('diary').innerHTML=days.map((e,n)=>`<article class="block b-${cols[n%4]} entry"><h2 class="when">${esc(longDay(e.date))}</h2>${(Array.isArray(e.diary)?e.diary:[]).map(p=>`<p>${rich(p)}</p>`).join('')}${Array.isArray(e.people)&&e.people.length?`<p class="with">Con ${e.people.map(esc).join(', ')}</p>`:''}${demo?'':`<button class="del" type="button" data-del="${esc(e.date)}">Elimina questa giornata</button>`}</article>`).join('');
+  $('diary').innerHTML=days.map((e,n)=>`<article class="block b-${cols[n%4]} entry"><h2 class="when">${esc(longDay(e.date))}</h2>${(Array.isArray(e.diary)?e.diary:[]).map(p=>`<p>${rich(p)}</p>`).join('')}${demo?'':`<button class="del" type="button" data-del="${esc(e.date)}">Elimina questa giornata</button>`}</article>`).join('');
   renderCal();
 }
 
