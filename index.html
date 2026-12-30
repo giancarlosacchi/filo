@@ -131,6 +131,8 @@ details.src blockquote{margin-top:8px;font-size:17px;font-weight:500;line-height
 .entry .with{font-size:15px;font-weight:700}
 .entry .del{margin:14px 0 0 auto;background:transparent;color:inherit;box-shadow:inset 0 0 0 2.5px currentColor}
 .askcard.warn{background:var(--rose)}
+.askcard.full{background:var(--sun)}
+.askcard.full .askrow button:first-child{color:var(--sun)}
 .askcard.warn .askrow button:first-child{color:var(--rose)}
 
 /* Diario: scelta tra elenco e calendario */
@@ -519,6 +521,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
 </div>
 
 <div class="ask" id="delask" hidden><div class="askcard warn" role="dialog" aria-modal="true" aria-labelledby="delq"><h2 id="delq">Sicuro?</h2><p id="delnote"></p><div class="askrow"><button type="button" id="delyes">Sì</button><button type="button" id="delno">No</button></div></div></div>
+<div class="ask" id="fullask" hidden><div class="askcard full" role="dialog" aria-modal="true" aria-labelledby="fullq"><h2 id="fullq">Ancora?</h2><p id="fullnote"></p><div class="askrow"><button type="button" id="fullyes">Sì</button><button type="button" id="fullno">No</button></div></div></div>
 <div class="ask" id="tsask" hidden><div class="askcard" role="dialog" aria-modal="true" aria-labelledby="tsq"><h2 id="tsq">Timestamp?</h2><p id="tsnote" hidden>Questa giornata l'ho letta quando ancora non guardavo l'orologio. Per avere gli orari, rileggi la trascrizione.</p><div class="askrow"><button type="button" id="tsyes">Sì</button><button type="button" id="tsno">No</button></div><p id="tserr" role="status"></p></div></div>
 <nav class="tabs" aria-label="Sezioni">
   <a href="#oggi">Oggi</a>
@@ -878,11 +881,20 @@ async function ingest(day,text,say){
     chunks=null;sel=day;
     return count;
 }
+/* giorno già letto: prima di aggiungere altro testo si chiede conferma */
+let fullDone=null;
+const askFull=day=>new Promise(res=>{fullDone=res;$('fullnote').textContent=cap(longDay(day))+' l\'ho già letto. Se vai avanti aggiungo questo testo a quello che c\'è, senza cancellare niente. Sicuro di non aver sbagliato giorno?';$('fullask').hidden=false;$('fullno').focus()});
+const endFull=ok=>{$('fullask').hidden=true;const f=fullDone;fullDone=null;if(f)f(ok)};
+$('fullyes').addEventListener('click',()=>endFull(true));
+$('fullno').addEventListener('click',()=>endFull(false));
+$('fullask').addEventListener('click',e=>{if(e.target===$('fullask'))endFull(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fullask').hidden)endFull(false)});
 $('go').addEventListener('click',async()=>{
   const st=$('st'),text=$('tx').value.trim(),day=$('day').value;
   if(!valid(day)){st.textContent='Che giorno era? Non leggo nel pensiero. Non ancora.';return}
   if(text.length<40){st.textContent='Qui è vuoto. Incolla la trascrizione, poi ne parliamo.';return}
   if(!db||!sample){offline();return}
+  if((fresh[day]||DAYS.some(d=>!demo&&d.date===day))&&!await askFull(day))return;
   $('go').disabled=true;st.dataset.busy=1;
   try{
     const count=await ingest(day,text,m=>{st.textContent=m});
