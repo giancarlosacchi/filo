@@ -131,6 +131,8 @@ details.src blockquote{margin-top:8px;font-size:17px;font-weight:500;line-height
 .entry p{margin-bottom:10px;max-width:46ch}
 .entry .with{font-size:15px;font-weight:700}
 .entry .del{margin:14px 0 0 auto;background:transparent;color:inherit;box-shadow:inset 0 0 0 2.5px currentColor}
+.qa .ex{opacity:.6}
+.qa .extag{align-self:center;opacity:1;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 12px;border-radius:99px;background:rgba(127,127,127,.2)}
 .askcard.warn{background:var(--rose)}
 .askcard.full{background:var(--sun)}
 .askcard.full .askrow button:first-child{color:var(--sun)}
@@ -259,7 +261,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script>/* ogni dispositivo deve avere l'ultima versione: quando la pagina torna in primo piano controlla se ce n'è una nuova e si ricarica da sola */
-window.FILO_BUILD='20261230091148';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+window.FILO_BUILD='20261230091411';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 (()=>{let busy=false;const chk=async()=>{if(busy||document.visibilityState!=='visible')return;busy=true;
   try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).build,tx=document.getElementById('tx'),st=document.getElementById('st');
     let done='';try{done=sessionStorage.getItem('filo.reloaded')||''}catch(e){}
@@ -846,7 +848,7 @@ async function boldOld(){
 /* ---------- Dati veri ---------- */
 function adopt(){
   if(!gotDays||!gotItems)return;
-  if(realDays.length){if(demo)$('qa').textContent='';demo=false;DAYS=realDays;ITEMS=realItems;try{localStorage.setItem('filo.cache',JSON.stringify({days:DAYS.slice(0,40).map(d=>({...d})),items:ITEMS.slice(0,400)}))}catch(e){}}
+  if(realDays.length){const was=demo;demo=false;if(was)exampleChat();DAYS=realDays;ITEMS=realItems;try{localStorage.setItem('filo.cache',JSON.stringify({days:DAYS.slice(0,40).map(d=>({...d})),items:ITEMS.slice(0,400)}))}catch(e){}}
   else{demo=true;DAYS=DEMO_DAYS.map(x=>({...x}));ITEMS=DEMO_ITEMS.map(x=>({...x}));try{localStorage.removeItem('filo.cache')}catch(e){}}
   render();driveSync();boldOld();
 }
@@ -1127,8 +1129,15 @@ DOMANDA: ${q}`;
 const tm=el=>{const s=document.createElement('small');s.className='tm';s.textContent=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});el.appendChild(s)};
 const see=()=>{if(location.hash==='#chiedi')window.scrollTo(0,document.documentElement.scrollHeight)};
 let asking=false;
+// finché non fai una domanda tua, Chiedi mostra uno scambio di esempio, come una chat
+function exampleChat(){const qa=$('qa');qa.textContent='';
+  const t=document.createElement('p');t.className='extag ex';t.textContent='Esempio';
+  const qe=document.createElement('div');qe.className='q ex';qe.textContent=PRESET[0].q;
+  const ae=document.createElement('div');ae.className='a ex';const p=document.createElement('p');p.textContent=PRESET[0].a;ae.appendChild(p);
+  qa.append(t,qe,ae)}
 async function ask(q){
   q=String(q||'').trim();if(!q||asking)return;
+  document.querySelectorAll('#qa .ex').forEach(e=>e.remove());
   const qe=document.createElement('div');qe.className='q';qe.textContent=q;
   const ae=document.createElement('div');ae.className='a';const p=document.createElement('p');p.textContent='Ci penso, non mettermi fretta…';ae.appendChild(p);
   tm(qe);$('qa').append(qe,ae);$('q').value='';see();
@@ -1270,7 +1279,7 @@ function start(d){
   if(d&&valid(d.day))$('day').value=d.day;
   if(d&&valid(d.sel))sel=d.sel;
   render();route();connect();
-  if(demo)ask(PRESET[0].q);
+  if(demo)ask(PRESET[0].q);else exampleChat();
   window.claude?.hot?.snapshot?.(()=>({tx:$('tx').value,day:$('day').value,sel}));
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
