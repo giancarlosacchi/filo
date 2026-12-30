@@ -67,14 +67,10 @@ h1{font-family:var(--f-display);font-weight:900;font-size:clamp(44px,13vw,68px);
 
 /* Blocco del giorno */
 .b-hero .ex{font-size:14px;opacity:.65;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
-/* i giorni si scorrono col dito sulla scheda, oppure con le freccette */
-.b-hero{position:relative;touch-action:pan-y;cursor:grab}
-.b-hero:active{cursor:grabbing}
 .daynav{display:flex;gap:6px}
 .daynav button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(23,23,26,.14);color:inherit;font-size:20px;line-height:1;cursor:pointer}
 .daynav button[disabled]{opacity:.3;cursor:default}
-@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(18px)}55%{transform:translateX(-10px)}80%{transform:translateX(4px)}}
-.b-hero.nudge{animation:nudge 1s ease 1}
+
 .b-hero .sum{font-size:19px;line-height:1.4;margin-top:20px}
 .b-hero .cta{margin-top:18px}
 .strip{margin-top:26px}
@@ -263,7 +259,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script>/* ogni dispositivo deve avere l'ultima versione: quando la pagina torna in primo piano controlla se ce n'è una nuova e si ricarica da sola */
-window.FILO_BUILD='20261230090326';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+window.FILO_BUILD='20261230090702';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
 (()=>{let busy=false;const chk=async()=>{if(busy||document.visibilityState!=='visible')return;busy=true;
   try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).build,tx=document.getElementById('tx'),st=document.getElementById('st');
     let done='';try{done=sessionStorage.getItem('filo.reloaded')||''}catch(e){}
@@ -678,24 +674,12 @@ function rowHTML(it){
     ${it.quote?`<details class="src"><summary>${label||'Frase originale'}</summary><blockquote>«${esc(it.quote)}»</blockquote></details>`:''}${mv}
   </div><div class="acts"><button class="no mv" type="button" data-mv="${esc(it.id)}" aria-expanded="${moving===it.id}" aria-label="Sposta in un'altra lista: ${esc(it.title)}" title="Sposta in un'altra lista"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button><button class="no" type="button" data-no="${esc(it.id)}" aria-label="Scarta: ${esc(it.title)}" title="Non è giusto, scarta">×</button></div></article>`;
 }
-/* ---------- Oggi: si apre sul giorno di oggi e si scorre a destra e a sinistra per cambiare giorno ---------- */
-let nudged=false;
+/* ---------- Oggi: si apre sul giorno di oggi; i giorni si cambiano con le freccette ---------- */
 const stops=()=>{const s=sortedDays().map(d=>d.date);if(!demo&&!s.includes(today()))s.push(today());return s.sort().reverse()};
 function goDay(step){const s=stops(),i=s.indexOf(sel)+step;if(!s[i])return false;const h=document.querySelector('.b-hero'),dir=step>0?1:-1;
   h.style.transition='transform .14s ease-in,opacity .14s';h.style.transform=`translateX(${dir*70}px)`;h.style.opacity='0';
   setTimeout(()=>{sel=s[i];render();h.style.transition='none';h.style.transform=`translateX(${-dir*70}px)`;h.offsetWidth;h.style.transition='transform .2s ease-out,opacity .2s';h.style.transform='';h.style.opacity=''},140);return true}
-(()=>{const h=document.querySelector('.b-hero');let x0=null,y0=0,dx=0,lock=null;
-  h.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=null;h.style.transition='none'},{passive:true});
-  h.addEventListener('touchmove',e=>{if(x0===null)return;const t=e.touches[0],dy=t.clientY-y0;dx=t.clientX-x0;
-    if(lock===null&&(Math.abs(dx)>8||Math.abs(dy)>8))lock=Math.abs(dx)>Math.abs(dy)*1.2;
-    if(lock){const s=stops(),i=s.indexOf(sel),can=dx>0?s[i+1]:s[i-1];h.style.transform=`translateX(${dx*(can?.6:.15)}px)`}},{passive:true});
-  const end=()=>{if(x0===null)return;x0=null;if(lock&&Math.abs(dx)>56&&goDay(dx>0?1:-1))return;h.style.transition='transform .2s ease-out';h.style.transform=''};
-  h.addEventListener('touchend',end);h.addEventListener('touchcancel',end);
-  // col mouse si trascina allo stesso modo, così computer e telefono si comportano uguale
-  let mx=null;
-  h.addEventListener('mousedown',e=>{if(e.button||e.target.closest('button,a,input'))return;mx=e.clientX;dx=0;h.style.transition='none'});
-  addEventListener('mousemove',e=>{if(mx===null)return;dx=e.clientX-mx;if(Math.abs(dx)>6){const s=stops(),i=s.indexOf(sel),can=dx>0?s[i+1]:s[i-1];h.style.transform=`translateX(${dx*(can?.6:.15)}px)`;getSelection().removeAllRanges()}});
-  addEventListener('mouseup',()=>{if(mx===null)return;mx=null;if(Math.abs(dx)>56&&goDay(dx>0?1:-1))return;h.style.transition='transform .2s ease-out';h.style.transform=''});
+(()=>{
   addEventListener('keydown',e=>{if(curView!=='oggi'||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')goDay(1);else if(e.key==='ArrowRight')goDay(-1)});
   document.querySelector('nav.tabs a[href="#oggi"]').addEventListener('click',()=>{if(!demo&&sel!==today()&&stops().includes(today())){sel=today();render()}});
 })();
@@ -718,7 +702,7 @@ function render(){
   $('o-pts').innerHTML=pts.map(g=>`<section class="pt">${g.title?`<h3>${esc(g.title)}</h3>`:''}<ul>${g.items.map(x=>`<li>${rich(x)}</li>`).join('')}</ul></section>`).join('');
   const i=st.indexOf(sel);
   $('daynav').hidden=st.length<2;$('next').disabled=i<=0;$('prev').disabled=i<0||i>=st.length-1;
-  if(st.length>1&&!nudged&&(curView||'oggi')==='oggi'){nudged=true;const h=document.querySelector('.b-hero');setTimeout(()=>{h.classList.add('nudge');setTimeout(()=>h.classList.remove('nudge'),1100)},900)}
+
   const live=ITEMS.filter(x=>!x.gone);
   // striscia
   // la striscia va solo dalla prima all'ultima cosa sentita quel giorno, non da mezzanotte a mezzanotte
