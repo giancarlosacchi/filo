@@ -67,16 +67,11 @@ h1{font-family:var(--f-display);font-weight:900;font-size:clamp(44px,13vw,68px);
 
 /* Blocco del giorno */
 .b-hero .ex{font-size:14px;opacity:.65;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
-/* i giorni si scorrono: puntini in alto, due maniglie ai lati della scheda */
+/* i giorni si scorrono col dito sulla scheda, oppure con le freccette */
 .b-hero{position:relative;touch-action:pan-y}
-.daynav{display:flex;gap:5px;align-items:center}
-.daynav i{width:7px;height:7px;border-radius:9px;background:currentColor;opacity:.4;transition:width .2s}
-.daynav i.on{width:22px;opacity:1}
-.peek{position:absolute;top:50%;width:30px;height:96px;margin-top:-48px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
-.peek::before{content:"";width:5px;height:56px;border-radius:9px;background:currentColor;opacity:.3}
-.peek:hover::before{opacity:.6}
-.peek.pl{left:-23px}.peek.pr{right:-23px}
-.peek[disabled]{visibility:hidden}
+.daynav{display:flex;gap:6px}
+.daynav button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(23,23,26,.14);color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.daynav button[disabled]{opacity:.3;cursor:default}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(18px)}55%{transform:translateX(-10px)}80%{transform:translateX(4px)}}
 .b-hero.nudge{animation:nudge 1s ease 1}
 .b-hero .sum{font-size:19px;line-height:1.4;margin-top:20px}
@@ -266,7 +261,14 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>/* ogni dispositivo deve avere l'ultima versione: quando la pagina torna in primo piano controlla se ce n'è una nuova e si ricarica da sola */
+window.FILO_BUILD='20261230084643';if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}));
+(()=>{let busy=false;const chk=async()=>{if(busy||document.visibilityState!=='visible')return;busy=true;
+  try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).build,tx=document.getElementById('tx'),st=document.getElementById('st');
+    let done='';try{done=sessionStorage.getItem('filo.reloaded')||''}catch(e){}
+    if(v&&v!==window.FILO_BUILD&&done!==v&&!(tx&&tx.value.trim())&&!(st&&st.dataset.busy)){try{sessionStorage.setItem('filo.reloaded',v)}catch(e){}location.reload()}}catch(e){}
+  busy=false};
+  addEventListener('load',chk);addEventListener('pageshow',chk);document.addEventListener('visibilitychange',chk)})();</script>
 <script>/* Filo fuori da Claude: i dati restano in questo browser, l'IA passa dal server di Filo, con un codice invito. */
 (function(){
   'use strict';
@@ -402,8 +404,7 @@ h2.sec{font-family:var(--f-display);font-weight:900;font-size:30px;letter-spacin
     <p class="note" id="sync" aria-live="polite" hidden></p>
     <p class="note" id="stale" hidden>Non trovo i tuoi dati, e non è colpa mia. Quello che vedi potrebbe essere vecchio.</p>
     <div class="block b-hero">
-      <div class="ex"><span id="heroLabel"></span><span class="daynav" id="daynav" aria-hidden="true"></span></div>
-      <button type="button" class="peek pl" id="prev" aria-label="Giorno prima"></button><button type="button" class="peek pr" id="next" aria-label="Giorno dopo"></button>
+      <div class="ex"><span id="heroLabel"></span><span class="daynav" id="daynav"><button type="button" id="prev" aria-label="Giorno prima">‹</button><button type="button" id="next" aria-label="Giorno dopo">›</button></span></div>
       <h1 id="heroDate"></h1>
       <div class="strip" id="strip">
         <div class="track" id="track"><div class="bars" id="bars" aria-hidden="true"></div><div id="marks"></div></div>
@@ -645,10 +646,8 @@ function render(){
   $('o-chips').innerHTML=pts.map((g,i)=>`<button type="button" data-pt="${i}">${esc(g.title||'Punti')}<b>${g.items.length}</b></button>`).join('');
   setPts(ptsOpen);
   $('o-pts').innerHTML=pts.map(g=>`<section class="pt">${g.title?`<h3>${esc(g.title)}</h3>`:''}<ul>${g.items.map(x=>`<li>${rich(x)}</li>`).join('')}</ul></section>`).join('');
-  // puntini: a sinistra i giorni più vecchi, a destra i più recenti; se ne vedono al massimo 7
-  const i=st.indexOf(sel),lo=Math.max(0,Math.min(i-3,st.length-7));
+  const i=st.indexOf(sel);
   $('daynav').hidden=st.length<2;$('next').disabled=i<=0;$('prev').disabled=i<0||i>=st.length-1;
-  $('daynav').innerHTML=st.slice(lo,lo+7).map((d,k)=>`<i${lo+k===i?' class="on"':''}></i>`).reverse().join('');
   if(st.length>1&&!nudged&&(curView||'oggi')==='oggi'){nudged=true;const h=document.querySelector('.b-hero');setTimeout(()=>{h.classList.add('nudge');setTimeout(()=>h.classList.remove('nudge'),1100)},900)}
   const live=ITEMS.filter(x=>!x.gone);
   // striscia
